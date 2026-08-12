@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>品质数据录入员 — AI Agent</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f1117; color: #e1e4e8; line-height:1.7; }
+header { background: linear-gradient(135deg, #1a1d27 0%, #252836 100%); padding: 60px 20px; text-align:center; border-bottom: 2px solid #30363d; }
+header h1 { font-size: 2.4em; color: #58a6ff; margin-bottom:10px; }
+header .subtitle { font-size:1.1em; color:#8b949e; max-width:600px; margin:0 auto; }
+.badge { display:inline-block; padding:4px 12px; border-radius:12px; font-size:0.8em; margin:4px; }
+.badge-green { background:#1a3a2a; color:#3fb950; }
+.badge-blue { background:#1a2a3a; color:#58a6ff; }
+.badge-yellow { background:#3a2a1a; color:#d2991d; }
+.badge-red { background:#3a1a2a; color:#f85149; }
+.container { max-width:900px; margin:0 auto; padding:40px 20px; }
+.section { margin-bottom:50px; }
+.section h2 { font-size:1.6em; color:#58a6ff; border-bottom:1px solid #30363d; padding-bottom:8px; margin-bottom:20px; }
+.card { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:24px; margin-bottom:16px; }
+.card h3 { color:#f0f6fc; margin-bottom:12px; }
+table { width:100%; border-collapse:collapse; margin:12px 0; }
+th, td { padding:10px 14px; text-align:left; border-bottom:1px solid #21262d; }
+th { color:#8b949e; font-weight:600; font-size:0.9em; }
+tr:hover { background:#1a1d27; }
+.tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:0.8em; margin:2px; }
+.tag-ok { background:#1a3a2a; color:#3fb950; }
+.tag-warn { background:#3a2a1a; color:#d2991d; }
+.tag-no { background:#3a1a2a; color:#f85149; }
+.stat { text-align:center; padding:20px; }
+.stat .number { font-size:2.4em; color:#58a6ff; font-weight:700; }
+.stat .label { color:#8b949e; font-size:0.9em; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.grid2 .card:last-child:nth-child(odd) { grid-column:1/-1; }
+@media (max-width: 640px) { .grid2 { grid-template-columns:1fr; } }
+.mermaid { text-align:center; margin:20px 0; }
+footer { text-align:center; padding:30px; color:#484f58; font-size:0.85em; border-top:1px solid #30363d; }
+a { color:#58a6ff; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📊 品质数据录入员</h1>
+    <p class="subtitle">一个运行在 Hermes Agent + 飞书上的自动化助手。把 7 个班组的品质不良数据粘贴给它，自动填入带柱形图的 Excel，保存后发回给你。</p>
+    <div style="margin-top:16px">
+        <span class="badge badge-green">✅ 已投产</span>
+        <span class="badge badge-blue">🕐 每次省 4 分钟</span>
+        <span class="badge badge-yellow">📅 每日使用</span>
+    </div>
+</header>
+
+<div class="container">
+
+<div class="section">
+    <h2>⚡ 它省了什么</h2>
+    <div style="display:flex; gap:20px; flex-wrap:wrap">
+        <div class="card" style="flex:1; min-width:200px">
+            <div class="stat"><div class="number">5分钟</div><div class="label">人工操作 / 次</div></div>
+            <p style="text-align:center;color:#8b949e">打开Excel → 找列 → 逐格填7个数 → 保存 → 发文件</p>
+        </div>
+        <div class="card" style="flex:1; min-width:200px">
+            <div class="stat"><div class="number">10秒</div><div class="label">Agent 操作 / 次</div></div>
+            <p style="text-align:center;color:#8b949e">复制 → 粘贴到飞书 → 点确认</p>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>🧠 工作流程</h2>
+    <div class="mermaid">
+flowchart TD
+    A[用户飞书发送数据] --> B{解析：7个有效值?}
+    B -- 否 --> H1[🛑 提示缺失班组]
+    B -- 是 --> C{和昨天完全一致?}
+    C -- 是 --> H2[🛑 提醒可能复制错了]
+    C -- 否 --> D{数值偏差>10倍?}
+    D -- 是 --> H3[🛑 暂停确认]
+    D -- 否 --> E[XML直写表格，不动图表]
+    E --> F[读回验证]
+    F --> G{7项全对?}
+    G -- 否 --> F
+    G -- 是 --> I{周日?}
+    I -- 是 --> J[创建备份副本]
+    I -- 否 --> K[飞书发回表格]
+    J --> K
+    K --> L[✅ 完成]
+    style H1 fill:#f85149,color:#fff
+    style H2 fill:#f85149,color:#fff
+    style H3 fill:#f85149,color:#fff
+    style L fill:#3fb950,color:#fff
+    </div>
+</div>
+
+<div class="section">
+    <h2>✅ 能做什么</h2>
+    <div class="grid2">
+        <div class="card">
+            <h3>📥 解析数据</h3>
+            <p>从飞书消息中自动提取 7 个班组名+数值，按固定顺序匹配：<br>针二组→针三组→外协1→外协2→外协3→四楼→五楼</p>
+        </div>
+        <div class="card">
+            <h3>📊 写入 Excel</h3>
+            <p>定位星期列（B~H），写入数值，不动图表、公式、格式<br><span class="tag tag-ok">XML 直写，图表无损</span></p>
+        </div>
+        <div class="card">
+            <h3>🔍 异常检测</h3>
+            <p>数据缺失 → 标注缺失项，等补充<br>偏差 > 10x → 暂停确认<br>和前一天一致 → 提醒用户</p>
+        </div>
+        <div class="card">
+            <h3>💾 周日备份</h3>
+            <p>周日录入后自动复制工作表为"品质数据 (日期)"，历史可追溯</p>
+        </div>
+        <div class="card">
+            <h3>📤 飞书交付</h3>
+            <p>保存后自动发送 Excel 附件到飞书对话，附带录入摘要</p>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>❌ 不能做什么</h2>
+    <table>
+        <tr><td>❌ 编造数据</td><td>必须严格按用户输入录入，不会猜测或修改</td></tr>
+        <tr><td>❌ 处理非 7 组的数据</td><td>缺失或多出时会暂停，等待用户补充</td></tr>
+        <tr><td>❌ 修改图表/公式/格式</td><td>只改单元格数值，不碰其他对象</td></tr>
+        <tr><td>❌ 覆盖不相关列</td><td>只写目标星期对应的列</td></tr>
+        <tr><td>❌ 在 Python 3.14 运行</td><td>强制要求 Python 3.12</td></tr>
+    </table>
+</div>
+
+<div class="section">
+    <h2>🛑 人工兜底</h2>
+    <div class="card">
+        <table>
+            <tr><th>场景</th><th>Agent 行为</th></tr>
+            <tr><td>数据不足 7 个</td><td>标注缺失班组，暂停等待</td></tr>
+            <tr><td>数值偏差 > 10 倍</td><td>告知偏差值 + 历史均值，暂停确认</td></tr>
+            <tr><td>和昨天完全一致</td><td>提醒"可能复制错了"，等待确认</td></tr>
+            <tr><td>文件被 Excel 占用</td><td>提示关闭 Excel 后重试</td></tr>
+            <tr><td>写入验证失败</td><td>自动重写 1 次，仍失败则暂停</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="section">
+    <h2>🛠️ 技术栈</h2>
+    <table>
+        <tr><td>Hermes Agent</td><td>接收消息 → 调度任务 → 回传结果</td></tr>
+        <tr><td>Python 3.12</td><td>XML 直写逻辑（解压 → 改 sheet1.xml → 重打包）</td></tr>
+        <tr><td>openpyxl</td><td>只读验证，不参与保存（避免损坏图表）</td></tr>
+    </table>
+</div>
+
+<div class="section">
+    <h2>📋 实际运行记录</h2>
+    <table>
+        <tr><th>日期</th><th>星期</th><th>结果</th><th>耗时</th></tr>
+        <tr><td>2025-08-11</td><td>周一 ✅</td><td>7/7 全部通过</td><td>~30 秒</td></tr>
+        <tr><td>2025-08-12</td><td>周二 ✅</td><td>7/7 全部通过（触发异常检测，用户确认后更正）</td><td>~60 秒</td></tr>
+        <tr><td>2025-08-13</td><td>周三 🔄</td><td>6/7 缺失外协3，等待补充</td><td>—</td></tr>
+    </table>
+</div>
+
+<div class="section">
+    <h2>📥 输入示例</h2>
+    <div class="card" style="font-family:monospace; white-space:pre-wrap; color:#7ee787;">
+这是周二的数据，帮我录入进去
+针二组0.42%，针三组0.17，外协1 1.15%，外协2 1.64%，外协3 1.43%，四楼1.57%，五楼1.68%
+    </div>
+</div>
+
+<div class="section">
+    <h2>📤 输出示例</h2>
+    <div class="card" style="font-family:monospace; white-space:pre-wrap; color:#7ee787;">
+✅ 周二（C列）录入完成，7 项全部通过
+
+| 班组 | 周一 | 周二 |
+|-----|-----|-----|
+| 针二组 | 0.47 | 0.42 |
+| 针三组 | 0.47 | 0.17 |
+| 外协1 | 2.15 | 1.15 |
+| 外协2 | 0.64 | 1.64 |
+| 外协3 | 1.33 | 1.43 |
+| 四楼 | 1.17 | 1.57 |
+| 五楼 | 1.28 | 1.68 |
+
+📎 quality_data.xlsx（已发送）
+    </div>
+</div>
+
+<div class="section" style="background:#1a1d27; border-radius:8px; padding:30px">
+    <h2>🚀 如何部署</h2>
+    <div class="grid2">
+        <div class="card">
+            <h3>方案 A：飞书公开链接（最快）</h3>
+            <p>把这个 HTML 页面截图/贴到飞书文档，生成公开分享链接</p>
+            <p><span class="tag tag-ok">免费</span> <span class="tag tag-ok">5分钟</span></p>
+        </div>
+        <div class="card">
+            <h3>方案 B：GitHub Pages（最专业）</h3>
+            <p>推送到 GitHub 仓库，开启 Pages，获得 https://xxx.github.io/agent 永久链接</p>
+            <p><span class="tag tag-ok">免费</span> <span class="tag tag-blue">10分钟</span></p>
+        </div>
+        <div class="card">
+            <h3>方案 C：Netlify Drop</h3>
+            <p>把 HTML 文件拖到 <a target="_blank" href="https://app.netlify.com/drop">app.netlify.com/drop</a>，秒得公开链接</p>
+            <p><span class="tag tag-ok">免费</span> <span class="tag tag-blue">1分钟</span></p>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<footer>
+    <p>品质数据录入员 — 基于 Hermes Agent 构建 | 仅展示，不接真实 API，不暴露权限</p>
+</footer>
+
+<script>mermaid.initialize({startOnLoad:true, theme:'dark', themeVariables:{primaryColor:'#58a6ff',primaryTextColor:'#fff',lineColor:'#8b949e',fontSize:'14px'}})</script>
+</body>
+</html>
